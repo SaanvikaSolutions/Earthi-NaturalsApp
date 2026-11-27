@@ -3,7 +3,7 @@
          The debug/profile manifests add this automatically; release does not. -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="earthi_naturals"
+        android:label="Earthi Naturals"
         android:name="${applicationName}"
         android:networkSecurityConfig="@xml/network_security_config"
         android:icon="@mipmap/ic_launcher">
