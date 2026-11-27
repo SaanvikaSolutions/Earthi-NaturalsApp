@@ -26,6 +26,6 @@ class AppConfig {
 /// TODO: replace these placeholders with the real Earthi Naturals support
 /// number and inbox before release — they are the only copies in the app.
 class SupportContact {
-  static const String phone = '+910000000000';
-  static const String email = 'support@earthinaturals.com';
+  static const String phone = '+917997115999';
+  static const String email = 'saanvika.solutions@gmail.com';
 }
