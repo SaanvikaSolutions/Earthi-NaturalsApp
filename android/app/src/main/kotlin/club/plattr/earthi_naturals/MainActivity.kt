@@ -1,4 +1,4 @@
-package club.plattr.earthi_naturals
+package com.saanvika.earthinaturals
 
 import io.flutter.embedding.android.FlutterActivity
 
