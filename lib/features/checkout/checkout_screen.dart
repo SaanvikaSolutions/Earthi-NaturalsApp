@@ -310,26 +310,41 @@ class CheckoutScreen extends ConsumerWidget {
     );
   }
 
-  Widget _priceLine(String label, String value,
-          {bool bold = false, Color? color}) =>
-      Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(label,
-                style: TextStyle(
-                    fontSize: bold ? 16 : 14,
-                    fontWeight: bold ? FontWeight.w700 : FontWeight.w400,
-                    color: bold ? AppColors.textPrimary : AppColors.textMuted)),
-            Text(value,
-                style: TextStyle(
-                    fontSize: bold ? 16 : 14,
-                    fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
-                    color: color ?? AppColors.textPrimary)),
-          ],
+  Widget _priceLine(
+    String label,
+    String value, {
+    bool bold = false,
+    Color? color,
+  }) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 4),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Expanded(
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: bold ? 16 : 14,
+              fontWeight: bold ? FontWeight.w700 : FontWeight.w400,
+              color: bold ? AppColors.textPrimary : AppColors.textMuted,
+            ),
+          ),
         ),
-      );
+        const SizedBox(width: 8),
+        Flexible(
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            style: TextStyle(
+              fontSize: bold ? 16 : 14,
+              fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
+              color: color ?? AppColors.textPrimary,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 Widget _card(Widget child) => Container(

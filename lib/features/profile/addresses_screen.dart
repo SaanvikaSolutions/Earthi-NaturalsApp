@@ -62,109 +62,150 @@ class AddressesScreen extends ConsumerWidget {
         ),
       );
 
-  Widget _card(BuildContext context, WidgetRef ref, Address a,
-          {required bool selected}) =>
-      InkWell(
-        // Picks the address for this order; does not touch the default.
-        onTap: () => ref.read(selectedAddressIdProvider.notifier).select(a.id),
+  Widget _card(
+    BuildContext context,
+    WidgetRef ref,
+    Address a, {
+    required bool selected,
+  }) => InkWell(
+    // Picks the address for this order; does not touch the default.
+    onTap: () => ref.read(selectedAddressIdProvider.notifier).select(a.id),
+    borderRadius: BorderRadius.circular(Radii.card),
+    child: Container(
+      padding: const EdgeInsets.all(Gap.md),
+      decoration: BoxDecoration(
+        border: Border.all(
+          color: selected ? AppColors.primary : AppColors.divider,
+          width: selected ? 1.5 : 1,
+        ),
         borderRadius: BorderRadius.circular(Radii.card),
-        child: Container(
-          padding: const EdgeInsets.all(Gap.md),
-          decoration: BoxDecoration(
-            border: Border.all(
-                color: selected ? AppColors.primary : AppColors.divider,
-                width: selected ? 1.5 : 1),
-            borderRadius: BorderRadius.circular(Radii.card),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: AppColors.chipBg,
-                      borderRadius: BorderRadius.circular(Radii.badge),
-                    ),
-                    child: Text(a.label,
+              Expanded(
+                child: Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.chipBg,
+                        borderRadius: BorderRadius.circular(Radii.badge),
+                      ),
+                      child: Text(
+                        a.label,
                         style: const TextStyle(
-                            fontSize: 12, fontWeight: FontWeight.w600)),
-                  ),
-                  if (a.isDefault) ...[
-                    const SizedBox(width: 8),
-                    const Text('Default',
-                        style: TextStyle(
-                            fontSize: 12,
-                            color: AppColors.primary,
-                            fontWeight: FontWeight.w600)),
-                  ],
-                  if (selected) ...[
-                    const SizedBox(width: 8),
-                    const Icon(Icons.check_circle,
-                        size: 16, color: AppColors.primary),
-                    const SizedBox(width: 4),
-                    const Text('Deliver here',
-                        style: TextStyle(
-                            fontSize: 12, color: AppColors.textMuted)),
-                  ],
-                  const Spacer(),
-                  IconButton(
-                    tooltip: 'Edit address',
-                    visualDensity: VisualDensity.compact,
-                    onPressed: () => _openForm(context, ref, existing: a),
-                    icon: const Icon(Icons.edit_outlined,
-                        size: 18, color: AppColors.textMuted),
-                  ),
-                  IconButton(
-                    tooltip: 'Delete address',
-                    visualDensity: VisualDensity.compact,
-                    onPressed: () => _confirmDelete(context, ref, a),
-                    icon: const Icon(Icons.delete_outline,
-                        size: 18, color: AppColors.textMuted),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Text(a.name,
-                  style: const TextStyle(
-                      fontSize: 14, fontWeight: FontWeight.w600)),
-              const SizedBox(height: 4),
-              Text(a.line,
-                  style: const TextStyle(
-                      fontSize: 13, color: AppColors.textMuted, height: 1.4)),
-              const SizedBox(height: 6),
-              Text(a.phone,
-                  style: const TextStyle(
-                      fontSize: 13, color: AppColors.textMuted)),
-              if (!a.isDefault)
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton(
-                    onPressed: () {
-                      ref.read(addressesProvider.notifier).setDefault(a.id);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                            content: Text('Default address updated'),
-                            duration: Duration(milliseconds: 1200)),
-                      );
-                    },
-                    style: TextButton.styleFrom(
-                      foregroundColor: AppColors.primary,
-                      padding: EdgeInsets.zero,
-                      minimumSize: const Size(0, 32),
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ),
-                    child: const Text('Set as default',
+                    if (a.isDefault) ...[
+                      const Text(
+                        'Default',
                         style: TextStyle(
-                            fontSize: 13, fontWeight: FontWeight.w600)),
-                  ),
+                          fontSize: 12,
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                    if (selected) ...[
+                      const Icon(
+                        Icons.check_circle,
+                        size: 16,
+                        color: AppColors.primary,
+                      ),
+                      const SizedBox(width: 4),
+                      const Text(
+                        'Deliver here',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textMuted,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
+              ),
+              IconButton(
+                tooltip: 'Edit address',
+                visualDensity: VisualDensity.compact,
+                onPressed: () => _openForm(context, ref, existing: a),
+                icon: const Icon(
+                  Icons.edit_outlined,
+                  size: 18,
+                  color: AppColors.textMuted,
+                ),
+              ),
+              IconButton(
+                tooltip: 'Delete address',
+                visualDensity: VisualDensity.compact,
+                onPressed: () => _confirmDelete(context, ref, a),
+                icon: const Icon(
+                  Icons.delete_outline,
+                  size: 18,
+                  color: AppColors.textMuted,
+                ),
+              ),
             ],
           ),
-        ),
-      );
+          const SizedBox(height: 10),
+          Text(
+            a.name,
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            a.line,
+            style: const TextStyle(
+              fontSize: 13,
+              color: AppColors.textMuted,
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            a.phone,
+            style: const TextStyle(fontSize: 13, color: AppColors.textMuted),
+          ),
+          if (!a.isDefault)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                onPressed: () {
+                  ref.read(addressesProvider.notifier).setDefault(a.id);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Default address updated'),
+                      duration: Duration(milliseconds: 1200),
+                    ),
+                  );
+                },
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.primary,
+                  padding: EdgeInsets.zero,
+                  minimumSize: const Size(0, 32),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                child: const Text(
+                  'Set as default',
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                ),
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
 
   Future<void> _confirmDelete(
       BuildContext context, WidgetRef ref, Address a) async {

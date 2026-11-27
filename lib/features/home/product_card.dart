@@ -18,8 +18,9 @@ class ProductCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // The card adds the first/default size; the button reflects that line.
-    final defaultSize =
-        product.sizes.isNotEmpty ? product.sizes.first : 'Default';
+    final defaultSize = product.sizes.isNotEmpty
+        ? product.sizes.first
+        : 'Default';
     final cart = ref.watch(cartProvider);
     CartItem? line;
     for (final item in cart) {
@@ -40,29 +41,33 @@ class ProductCard extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            AspectRatio(
-              aspectRatio: 1.1,
-              child: Stack(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.all(8),
-                    child: ProductImage(
-                        label: product.name, imageUrl: product.imageUrl),
-                  ),
-                  Positioned(
-                    top: 4,
-                    right: 4,
-                    child: Material(
-                      color: AppColors.surface.withValues(alpha: 0.85),
-                      shape: const CircleBorder(),
-                      child: WishlistHeartButton(
-                        productId: product.id,
-                        iconSize: 18,
-                        compact: true,
+            Flexible(
+              child: AspectRatio(
+                aspectRatio: 1.1,
+                child: Stack(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: ProductImage(
+                        label: product.name,
+                        imageUrl: product.imageUrl,
                       ),
                     ),
-                  ),
-                ],
+                    Positioned(
+                      top: 4,
+                      right: 4,
+                      child: Material(
+                        color: AppColors.surface.withValues(alpha: 0.85),
+                        shape: const CircleBorder(),
+                        child: WishlistHeartButton(
+                          productId: product.id,
+                          iconSize: 18,
+                          compact: true,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
             Padding(
@@ -70,17 +75,27 @@ class ProductCard extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(product.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          fontSize: 14, fontWeight: FontWeight.w600)),
+                  Text(
+                    product.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                   const SizedBox(height: 4),
                   RatingRow(
-                      rating: product.rating, reviews: product.reviews, size: 11),
+                    rating: product.rating,
+                    reviews: product.reviews,
+                    size: 11,
+                  ),
                   const SizedBox(height: 6),
                   PriceRow(
-                      price: product.price, mrp: product.mrp, priceSize: 14),
+                    price: product.price,
+                    mrp: product.mrp,
+                    priceSize: 14,
+                  ),
                   const SizedBox(height: 8),
                   SizedBox(
                     width: double.infinity,
@@ -140,11 +155,19 @@ class ProductCard extends ConsumerWidget {
               cart.remove(line);
             }
           }),
-          Text('${line.qty}',
-              style: const TextStyle(
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                '${line.qty}',
+                style: const TextStyle(
                   color: AppColors.onPrimary,
                   fontSize: 14,
-                  fontWeight: FontWeight.w700)),
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ),
           _stepBtn(Icons.add, () => cart.setQty(line, line.qty + 1)),
         ],
       ),
@@ -152,11 +175,11 @@ class ProductCard extends ConsumerWidget {
   }
 
   Widget _stepBtn(IconData icon, VoidCallback onTap) => InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(Radii.pill),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-          child: Icon(icon, size: 16, color: AppColors.onPrimary),
-        ),
-      );
+    onTap: onTap,
+    borderRadius: BorderRadius.circular(Radii.pill),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      child: Icon(icon, size: 16, color: AppColors.onPrimary),
+    ),
+  );
 }

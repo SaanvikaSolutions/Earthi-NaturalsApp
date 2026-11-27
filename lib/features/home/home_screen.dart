@@ -247,18 +247,29 @@ class HomeScreen extends ConsumerWidget {
       SliverToBoxAdapter(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(
-              Gap.pagePadding, 24, Gap.pagePadding, 12),
+            Gap.pagePadding,
+            24,
+            Gap.pagePadding,
+            12,
+          ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(title,
+              Expanded(
+                child: Text(
+                  title,
                   style: const TextStyle(
-                      fontSize: 18, fontWeight: FontWeight.w700)),
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
               GestureDetector(
                 onTap: () => context.push('/all-products'),
-                child: const Text('View all',
-                    style: TextStyle(
-                        fontSize: 13, color: AppColors.primary)),
+                child: const Text(
+                  'View all',
+                  style: TextStyle(fontSize: 13, color: AppColors.primary),
+                ),
               ),
             ],
           ),

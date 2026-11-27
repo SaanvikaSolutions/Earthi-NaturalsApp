@@ -188,11 +188,14 @@ class _SlideView extends StatelessWidget {
         children: [
           const Spacer(flex: 2),
           // Illustration from Figma.
-          AspectRatio(
-            aspectRatio: 1,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(18),
-              child: Image.asset(slide.image, fit: BoxFit.cover),
+          Flexible(
+            flex: 12,
+            child: AspectRatio(
+              aspectRatio: 1,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(18),
+                child: Image.asset(slide.image, fit: BoxFit.cover),
+              ),
             ),
           ),
           const Spacer(flex: 1),

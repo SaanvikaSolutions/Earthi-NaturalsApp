@@ -206,18 +206,23 @@ class _AdminProductsScreenState extends ConsumerState<AdminProductsScreen> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                      fontSize: 15, fontWeight: FontWeight.w600),
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 const SizedBox(height: 3),
-                Row(
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 2,
                   children: [
                     Text(
                       '₹${p.price}',
                       style: const TextStyle(
-                          fontSize: 14, fontWeight: FontWeight.w700),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     if (p.mrp > p.price) ...[
-                      const SizedBox(width: 6),
                       Text(
                         '₹${p.mrp}',
                         style: const TextStyle(
@@ -228,19 +233,22 @@ class _AdminProductsScreenState extends ConsumerState<AdminProductsScreen> {
                       ),
                     ],
                     if (sizeLabel.isNotEmpty) ...[
-                      const SizedBox(width: 8),
                       Text(
                         '• $sizeLabel',
                         style: const TextStyle(
-                            fontSize: 12, color: AppColors.textMuted),
+                          fontSize: 12,
+                          color: AppColors.textMuted,
+                        ),
                       ),
                     ],
                   ],
                 ),
                 const SizedBox(height: 6),
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: p.available
                         ? AppColors.discountBg

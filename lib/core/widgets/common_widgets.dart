@@ -22,24 +22,32 @@ class PriceRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Text('₹$price',
-            style: TextStyle(
-                fontSize: priceSize, fontWeight: FontWeight.w700)),
-        if (mrp > price) ...[
-          const SizedBox(width: 6),
-          Text('₹$mrp',
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: AlignmentDirectional.centerStart,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Text(
+            '₹$price',
+            style: TextStyle(fontSize: priceSize, fontWeight: FontWeight.w700),
+          ),
+          if (mrp > price) ...[
+            const SizedBox(width: 6),
+            Text(
+              '₹$mrp',
               style: TextStyle(
                 fontSize: priceSize - 3,
                 color: AppColors.priceStrike,
                 decoration: TextDecoration.lineThrough,
-              )),
-          const SizedBox(width: 6),
-          DiscountBadge(percent: _percent),
+              ),
+            ),
+            const SizedBox(width: 6),
+            DiscountBadge(percent: _percent),
+          ],
         ],
-      ],
+      ),
     );
   }
 }
@@ -85,11 +93,19 @@ class RatingRow extends StatelessWidget {
       children: [
         Icon(Icons.star, size: size + 1, color: AppColors.star),
         const SizedBox(width: 3),
-        Text(rating.toStringAsFixed(1),
-            style: TextStyle(fontSize: size, fontWeight: FontWeight.w600)),
+        Text(
+          rating.toStringAsFixed(1),
+          style: TextStyle(fontSize: size, fontWeight: FontWeight.w600),
+        ),
         const SizedBox(width: 5),
-        Text('$reviews reviews',
-            style: TextStyle(fontSize: size, color: AppColors.textMuted)),
+        Flexible(
+          child: Text(
+            '$reviews reviews',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: size, color: AppColors.textMuted),
+          ),
+        ),
       ],
     );
   }

@@ -320,9 +320,9 @@ class _CartItemRow extends StatelessWidget {
             value: s,
             child: Row(
               children: [
-                Text(s),
+                Expanded(child: Text(s)),
                 if (s == item.size) ...[
-                  const Spacer(),
+                  const SizedBox(width: 8),
                   const Icon(Icons.check, size: 16, color: AppColors.primary),
                 ],
               ],
@@ -330,7 +330,7 @@ class _CartItemRow extends StatelessWidget {
           ),
       ],
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
         decoration: BoxDecoration(
           border: Border.all(color: AppColors.inputBorder),
           borderRadius: BorderRadius.circular(6),
@@ -338,7 +338,14 @@ class _CartItemRow extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(item.size, style: const TextStyle(fontSize: 12)),
+            Flexible(
+              child: Text(
+                item.size,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 12),
+              ),
+            ),
             if (enabled) const Icon(Icons.keyboard_arrow_down, size: 16),
           ],
         ),
@@ -392,8 +399,8 @@ class _CartItemRow extends StatelessWidget {
               const SizedBox(height: 6),
               Row(
                 children: [
-                  _sizeSelector(),
-                  const Spacer(),
+                  Flexible(child: _sizeSelector()),
+                  const SizedBox(width: 8),
                   QtyStepper(value: item.qty, onChanged: onQty),
                 ],
               ),

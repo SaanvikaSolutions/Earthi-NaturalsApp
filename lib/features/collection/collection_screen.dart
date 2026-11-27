@@ -180,41 +180,56 @@ class CollectionScreen extends ConsumerWidget {
 
   // ---- Category list rows: photo • label • chevron, divided. ----
   Widget _categoryRow(BuildContext context, Category category) => Column(
-        children: [
-          InkWell(
-            onTap: () => context.push('/category', extra: category),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                  horizontal: Gap.pagePadding, vertical: 12),
-              child: Row(
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(14),
-                    child: Image.asset(_categoryImageLg(category.name),
-                        width: 86, height: 86, fit: BoxFit.cover),
-                  ),
-                  const SizedBox(width: 20),
-                  Text(
-                    category.name,
-                    style: const TextStyle(
-                      fontFamily: _serif,
-                      fontSize: 22,
-                      fontWeight: FontWeight.w500,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  const Spacer(),
-                  const Icon(Icons.chevron_right,
-                      size: 28, color: AppColors.textPrimary),
-                ],
-              ),
-            ),
+    children: [
+      InkWell(
+        onTap: () => context.push('/category', extra: category),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: Gap.pagePadding,
+            vertical: 12,
           ),
-          const Divider(
-              height: 1, thickness: 1, indent: Gap.pagePadding,
-              endIndent: Gap.pagePadding, color: AppColors.divider),
-        ],
-      );
+          child: Row(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: Image.asset(
+                  _categoryImageLg(category.name),
+                  width: 86,
+                  height: 86,
+                  fit: BoxFit.cover,
+                ),
+              ),
+              const SizedBox(width: 20),
+              Expanded(
+                child: Text(
+                  category.name,
+                  style: const TextStyle(
+                    fontFamily: _serif,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              const Icon(
+                Icons.chevron_right,
+                size: 28,
+                color: AppColors.textPrimary,
+              ),
+            ],
+          ),
+        ),
+      ),
+      const Divider(
+        height: 1,
+        thickness: 1,
+        indent: Gap.pagePadding,
+        endIndent: Gap.pagePadding,
+        color: AppColors.divider,
+      ),
+    ],
+  );
 
   // ---- Shop by concern: horizontal photo tiles. ----
   Widget _concerns(BuildContext context, List<Category> categories) => SizedBox(
