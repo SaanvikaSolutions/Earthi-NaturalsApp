@@ -1,0 +1,37 @@
+name: Build AAB
+
+on: workflow_dispatch
+
+jobs:
+  aab:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Restore signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          PW: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > android/app/upload.jks
+          printf "storePassword=%s\nkeyPassword=%s\nkeyAlias=upload\nstoreFile=upload.jks\n" "$PW" "$PW" > android/key.properties
+
+      - run: flutter pub get
+
+      - name: Build AAB
+        run: flutter build appbundle --release --dart-define=API_BASE_URL=${{ vars.API_BASE_URL }} --build-number=${{ github.run_number }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: earthi-naturals-aab
+          path: build/app/outputs/bundle/release/app-release.aab
