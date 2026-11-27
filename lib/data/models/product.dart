@@ -9,6 +9,9 @@ class Product {
   final double rating;
   final int reviews;
   final String description;
+  final String ingredients;
+  final String howToUse;
+  final bool available;
   final List<String> sizes;
 
   const Product({
@@ -22,6 +25,9 @@ class Product {
     required this.rating,
     required this.reviews,
     required this.description,
+    this.ingredients = '',
+    this.howToUse = '',
+    this.available = true,
     this.sizes = const ['25 ml', '50 ml', '100 ml', '250 ml'],
   });
 
@@ -41,6 +47,9 @@ class Product {
       rating: (json['rating'] as num?)?.toDouble() ?? 0,
       reviews: (json['reviews'] as num?)?.round() ?? 0,
       description: json['description'] as String? ?? '',
+      ingredients: json['ingredients'] as String? ?? '',
+      howToUse: json['howToUse'] as String? ?? '',
+      available: json['available'] as bool? ?? true,
       sizes: (json['sizes'] as List?)?.map((e) => e.toString()).toList() ??
           const ['25 ml', '50 ml', '100 ml', '250 ml'],
     );

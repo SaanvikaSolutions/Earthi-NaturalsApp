@@ -6,8 +6,10 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/brand_logo.dart';
 import '../../core/widgets/common_widgets.dart';
 import '../../core/widgets/count_badge.dart';
+import '../../core/widgets/wishlist_heart.dart';
 import '../../data/mock/mock_data.dart';
 import '../../data/models/product.dart';
+import '../../data/repositories/product_repository.dart';
 import '../cart/cart_controller.dart';
 
 /// The four "Our Collections" cards each open this listing, configured by
@@ -51,16 +53,17 @@ const _configs = {
 
 enum _Sort { popular, priceLowHigh, priceHighLow, rating, discount }
 
-class CollectionListScreen extends StatefulWidget {
+class CollectionListScreen extends ConsumerStatefulWidget {
   const CollectionListScreen({super.key, required this.kind});
 
   final CollectionKind kind;
 
   @override
-  State<CollectionListScreen> createState() => _CollectionListScreenState();
+  ConsumerState<CollectionListScreen> createState() =>
+      _CollectionListScreenState();
 }
 
-class _CollectionListScreenState extends State<CollectionListScreen> {
+class _CollectionListScreenState extends ConsumerState<CollectionListScreen> {
   static const _sortLabels = {
     _Sort.popular: 'Popularity',
     _Sort.priceLowHigh: 'Price: Low to High',
@@ -93,8 +96,8 @@ class _CollectionListScreenState extends State<CollectionListScreen> {
     }
   }
 
-  List<Product> get _products {
-    var list = MockData.products.where(_matchesBand).toList();
+  List<Product> _filterAndSort(List<Product> source) {
+    var list = source.where(_matchesBand).toList();
     // Base ordering per collection.
     switch (widget.kind) {
       case CollectionKind.newArrival:
@@ -133,7 +136,9 @@ class _CollectionListScreenState extends State<CollectionListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final products = _products;
+    final source =
+        ref.watch(productCatalogProvider).asData?.value ?? MockData.products;
+    final products = _filterAndSort(source);
     return Scaffold(
       bottomNavigationBar: SafeArea(top: false, child: _bottomBar()),
       body: SafeArea(
@@ -296,31 +301,33 @@ class _CollectionListScreenState extends State<CollectionListScreen> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (_) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(Gap.pagePadding, 16, 0, 8),
-              child: Text(
-                'Sort by',
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Padding(
+                padding: EdgeInsets.fromLTRB(Gap.pagePadding, 16, 0, 8),
+                child: Text(
+                  'Sort by',
+                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+                ),
               ),
-            ),
-            ..._Sort.values.map(
-              (s) => RadioListTile<_Sort>(
-                value: s,
-                groupValue: _sort,
-                activeColor: AppColors.primary,
-                title: Text(_sortLabels[s]!),
-                onChanged: (v) {
-                  setState(() => _sort = v!);
-                  Navigator.pop(context);
-                },
+              ..._Sort.values.map(
+                (s) => RadioListTile<_Sort>(
+                  value: s,
+                  groupValue: _sort,
+                  activeColor: AppColors.primary,
+                  title: Text(_sortLabels[s]!),
+                  onChanged: (v) {
+                    setState(() => _sort = v!);
+                    Navigator.pop(context);
+                  },
+                ),
               ),
-            ),
-            const SizedBox(height: 8),
-          ],
+              const SizedBox(height: 8),
+            ],
+          ),
         ),
       ),
     );
@@ -334,32 +341,34 @@ class _CollectionListScreenState extends State<CollectionListScreen> {
       ),
       builder: (_) => StatefulBuilder(
         builder: (ctx, setSheet) => SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Padding(
-                padding: EdgeInsets.fromLTRB(Gap.pagePadding, 16, 0, 4),
-                child: Text(
-                  'Filter by price',
-                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(Gap.pagePadding, 16, 0, 4),
+                  child: Text(
+                    'Filter by price',
+                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+                  ),
                 ),
-              ),
-              ..._priceBands.map(
-                (band) => RadioListTile<String>(
-                  value: band,
-                  groupValue: _priceBand,
-                  activeColor: AppColors.primary,
-                  dense: true,
-                  title: Text(band),
-                  onChanged: (v) {
-                    setState(() => _priceBand = v!);
-                    setSheet(() {});
-                  },
+                ..._priceBands.map(
+                  (band) => RadioListTile<String>(
+                    value: band,
+                    groupValue: _priceBand,
+                    activeColor: AppColors.primary,
+                    dense: true,
+                    title: Text(band),
+                    onChanged: (v) {
+                      setState(() => _priceBand = v!);
+                      setSheet(() {});
+                    },
+                  ),
                 ),
-              ),
-              const SizedBox(height: 8),
-            ],
+                const SizedBox(height: 8),
+              ],
+            ),
           ),
         ),
       ),
@@ -368,7 +377,7 @@ class _CollectionListScreenState extends State<CollectionListScreen> {
 }
 
 /// Rich product card: badged image, 5-star rating, price, add-to-cart + heart.
-class _CollectionCard extends ConsumerStatefulWidget {
+class _CollectionCard extends ConsumerWidget {
   const _CollectionCard({
     required this.product,
     required this.badge,
@@ -382,15 +391,9 @@ class _CollectionCard extends ConsumerStatefulWidget {
   final Color badgeFg;
 
   @override
-  ConsumerState<_CollectionCard> createState() => _CollectionCardState();
-}
-
-class _CollectionCardState extends ConsumerState<_CollectionCard> {
-  bool _liked = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = widget.product;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = product;
+    final defaultSize = p.sizes.isNotEmpty ? p.sizes.first : 'Default';
     return GestureDetector(
       onTap: () => context.push('/product', extra: p),
       child: Column(
@@ -412,13 +415,13 @@ class _CollectionCardState extends ConsumerState<_CollectionCard> {
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: widget.badgeBg,
+                      color: badgeBg,
                       borderRadius: BorderRadius.circular(Radii.badge),
                     ),
                     child: Text(
-                      widget.badge,
+                      badge,
                       style: TextStyle(
-                        color: widget.badgeFg,
+                        color: badgeFg,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
@@ -451,7 +454,7 @@ class _CollectionCardState extends ConsumerState<_CollectionCard> {
                   height: 40,
                   child: ElevatedButton(
                     onPressed: () {
-                      ref.read(cartProvider.notifier).add(p, p.sizes.first);
+                      ref.read(cartProvider.notifier).add(p, defaultSize);
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: Text('${p.name} added to cart'),
@@ -479,20 +482,17 @@ class _CollectionCardState extends ConsumerState<_CollectionCard> {
                 ),
               ),
               const SizedBox(width: 8),
-              GestureDetector(
-                onTap: () => setState(() => _liked = !_liked),
-                child: Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: AppColors.inputBorder),
-                  ),
-                  child: Icon(
-                    _liked ? Icons.favorite : Icons.favorite_border,
-                    size: 18,
-                    color: _liked ? AppColors.remove : AppColors.textPrimary,
-                  ),
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppColors.inputBorder),
+                ),
+                child: WishlistHeartButton(
+                  productId: p.id,
+                  iconSize: 18,
+                  compact: true,
                 ),
               ),
             ],
@@ -504,18 +504,25 @@ class _CollectionCardState extends ConsumerState<_CollectionCard> {
 
   Widget _stars(double rating, int reviews) {
     final full = rating.round().clamp(0, 5);
+    final countText = reviews >= 1000
+        ? '${(reviews / 1000).toStringAsFixed(reviews % 1000 == 0 ? 0 : 1)}k reviews'
+        : '$reviews reviews';
     return Row(
       children: [
         for (var i = 0; i < 5; i++)
           Icon(
             i < full ? Icons.star : Icons.star_border,
-            size: 16,
+            size: 15,
             color: AppColors.star,
           ),
-        const SizedBox(width: 6),
-        Text(
-          '$reviews reviews',
-          style: const TextStyle(fontSize: 13, color: AppColors.textMuted),
+        const SizedBox(width: 5),
+        Flexible(
+          child: Text(
+            countText,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+          ),
         ),
       ],
     );

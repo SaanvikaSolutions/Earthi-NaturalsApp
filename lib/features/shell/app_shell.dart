@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../../core/config/apk_update.dart';
 import '../../core/theme/app_colors.dart';
 import '../cart/cart_controller.dart';
 
@@ -11,15 +13,28 @@ class AppShell extends ConsumerWidget {
 
   static const _tabs = ['/home', '/collection', '/cart', '/profile'];
 
-  int _indexFor(String location) {
-    final i = _tabs.indexWhere((t) => location.startsWith(t));
-    return i < 0 ? 0 : i;
-  }
+  int _indexFor(String location) => switch (location) {
+    '/collection' || '/collection-list' || '/category' || '/all-products' => 1,
+    '/cart' || '/checkout' => 2,
+    '/profile' ||
+    '/orders' ||
+    '/wishlist' ||
+    '/edit-profile' ||
+    '/addresses' ||
+    '/payment-methods' ||
+    '/notifications' ||
+    '/help' ||
+    '/about' ||
+    '/admin/products' ||
+    '/admin/product-form' => 3,
+    _ => 0,
+  };
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final location = GoRouterState.of(context).uri.path;
     final cartCount = ref.watch(cartCountProvider);
+    final update = ref.watch(apkUpdateProvider).asData?.value;
     final onHome = location.startsWith('/home');
 
     // Tab switches use `context.go`, which replaces the stack — so the system
@@ -31,7 +46,29 @@ class AppShell extends ConsumerWidget {
         if (!didPop) context.go('/home');
       },
       child: Scaffold(
-        body: child,
+        body: Column(
+          children: [
+            Expanded(child: child),
+            if (update != null)
+              TextButton.icon(
+                icon: const Icon(Icons.system_update),
+                label: const Text('Download app update'),
+                onPressed: () async {
+                  if (await launchUrl(
+                    update,
+                    mode: LaunchMode.externalApplication,
+                  ))
+                    return;
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Could not open the update link.'),
+                    ),
+                  );
+                },
+              ),
+          ],
+        ),
         bottomNavigationBar: NavigationBar(
           selectedIndex: _indexFor(location),
           onDestinationSelected: (i) => context.go(_tabs[i]),

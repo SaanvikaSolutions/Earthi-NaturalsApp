@@ -4,6 +4,7 @@ class AppUser {
   final String name;
   final String email;
   final String phone;
+  final String role;
 
   /// Saved product slugs (e.g. ["p1", "p3"]).
   final List<String> wishlist;
@@ -13,8 +14,11 @@ class AppUser {
     required this.name,
     required this.email,
     this.phone = '',
+    this.role = 'user',
     this.wishlist = const [],
   });
+
+  bool get isAdmin => role == 'admin';
 
   /// Two-letter initials for avatars (e.g. "Rishika Patel" -> "RP").
   String get initials {
@@ -31,6 +35,7 @@ class AppUser {
       name: json['name'] as String? ?? '',
       email: json['email'] as String? ?? '',
       phone: json['phone'] as String? ?? '',
+      role: json['role'] as String? ?? 'user',
       wishlist: (json['wishlist'] as List?)?.map((e) => e.toString()).toList() ??
           const [],
     );

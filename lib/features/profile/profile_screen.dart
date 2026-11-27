@@ -28,6 +28,8 @@ class ProfileScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final user = ref.watch(authControllerProvider).asData?.value;
+    final isAdmin = user?.isAdmin ?? false;
     return Scaffold(
       body: SafeArea(
         child: ListView(
@@ -43,6 +45,16 @@ class ProfileScreen extends ConsumerWidget {
             const SizedBox(height: Gap.sm),
             _header(context, ref),
             const SizedBox(height: Gap.lg),
+            if (isAdmin)
+              _tile(
+                context,
+                const _MenuItem(
+                  Icons.inventory_2_outlined,
+                  'Manage Products',
+                  'Add, edit or remove store products',
+                  '/admin/products',
+                ),
+              ),
             ..._items.map((item) => _tile(context, item)),
             const SizedBox(height: Gap.lg),
             _logoutTile(context, ref),

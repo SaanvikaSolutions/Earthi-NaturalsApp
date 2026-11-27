@@ -5,8 +5,16 @@ on:
   push:
     branches: [main]
 
+concurrency:
+  group: earthi-apk-release
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
 jobs:
   apk:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -19,8 +27,46 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      - run: flutter build apk --release --dart-define=API_BASE_URL=${{ vars.API_BASE_URL }}
+      - name: Build signed APK and update feed
+        env:
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          [[ "$API_BASE_URL" == https://*/api && -n "$KEYSTORE_BASE64" && -n "$KEYSTORE_PASSWORD" ]]
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > android/app/earthi-release.jks
+          chmod 600 android/app/earthi-release.jks
+          umask 077
+          printf 'storeFile=earthi-release.jks\nstorePassword=%s\nkeyAlias=earthi\nkeyPassword=%s\n' \
+            "$KEYSTORE_PASSWORD" "$KEYSTORE_PASSWORD" > android/key.properties
+          trap 'rm -f android/app/earthi-release.jks android/key.properties' EXIT
+
+          code=$((1000 + GITHUB_RUN_NUMBER))
+          feed="https://github.com/$GITHUB_REPOSITORY/releases/latest/download/update.json"
+          apk="https://github.com/$GITHUB_REPOSITORY/releases/download/android-$code/earthi-naturals.apk"
+          flutter build apk --release --build-number="$code" \
+            --dart-define="APK_BUILD_NUMBER=$code" \
+            --dart-define="APK_UPDATE_FEED_URL=$feed" \
+            --dart-define="API_BASE_URL=$API_BASE_URL"
+          mkdir -p dist
+          cp build/app/outputs/flutter-apk/app-release.apk dist/earthi-naturals.apk
+          jq -n --argjson code "$code" --arg url "$apk" \
+            '{versionCode: $code, apkUrl: $url}' > dist/update.json
       - uses: actions/upload-artifact@v4
         with:
           name: earthi-naturals-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: dist/
+      - name: Publish versioned APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          code=$((1000 + GITHUB_RUN_NUMBER))
+          tag="android-$code"
+          latest=$(gh release view --json tagName --jq .tagName 2>/dev/null || true)
+          if [[ "$latest" =~ ^android-([0-9]+)$ ]] && (( BASH_REMATCH[1] >= code )); then
+            exit 0
+          fi
+          gh release create "$tag" dist/earthi-naturals.apk dist/update.json \
+            --target "$GITHUB_SHA" --title "Earthi Naturals Android $code" --generate-notes --latest

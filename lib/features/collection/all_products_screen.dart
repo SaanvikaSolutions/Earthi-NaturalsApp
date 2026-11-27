@@ -12,10 +12,17 @@ import 'product_sort_filter.dart';
 /// Full catalogue (loaded from the API) with a search field, real category
 /// filter chips, and a bottom-fixed Sort / Filter bar.
 class AllProductsScreen extends ConsumerStatefulWidget {
-  const AllProductsScreen({super.key, this.initialCategory = 'All'});
+  const AllProductsScreen({
+    super.key,
+    this.initialCategory = 'All',
+    this.initialQuery = '',
+  });
 
   /// Category name to preselect (e.g. 'Skin'); 'All' shows everything.
   final String initialCategory;
+
+  /// Optional search query to prefill (e.g. 'Saffron' or 'Serum').
+  final String initialQuery;
 
   @override
   ConsumerState<AllProductsScreen> createState() => _AllProductsScreenState();
@@ -23,19 +30,30 @@ class AllProductsScreen extends ConsumerStatefulWidget {
 
 class _AllProductsScreenState extends ConsumerState<AllProductsScreen> {
   late String _categoryName = widget.initialCategory;
-  String _query = '';
+  late String _query = widget.initialQuery;
+  late final TextEditingController _searchController =
+      TextEditingController(text: widget.initialQuery);
   ProductSort _sort = ProductSort.popular;
   String _priceBand = 'All';
   bool _discountedOnly = false;
 
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
   /// Products in the selected category (before price/discount/sort).
   List<Product> _byCategory(List<Product> all, List<Category> categories) {
     if (_categoryName == 'All') return all;
-    final match = categories
-        .where((c) => c.name.toLowerCase() == _categoryName.toLowerCase());
+    final target = _categoryName.toLowerCase();
+    final match = categories.where((c) {
+      final n = c.name.toLowerCase();
+      return n == target || n.contains(target);
+    });
     if (match.isEmpty) return all;
-    final id = match.first.id;
-    return all.where((p) => p.category == id).toList();
+    final ids = match.map((c) => c.id).toSet();
+    return all.where((p) => ids.contains(p.category)).toList();
   }
 
   List<Product> _apply(List<Product> all, List<Category> categories) =>
@@ -109,7 +127,7 @@ class _AllProductsScreenState extends ConsumerState<AllProductsScreen> {
                       crossAxisCount: 2,
                       mainAxisSpacing: 14,
                       crossAxisSpacing: 14,
-                      childAspectRatio: 0.62,
+                      childAspectRatio: 0.58,
                     ),
                     itemCount: products.length,
                     itemBuilder: (_, i) => ProductCard(
@@ -149,12 +167,23 @@ class _AllProductsScreenState extends ConsumerState<AllProductsScreen> {
   Widget _searchField() => Padding(
         padding: const EdgeInsets.symmetric(horizontal: Gap.pagePadding),
         child: TextField(
+          controller: _searchController,
           onChanged: (v) => setState(() => _query = v),
           decoration: InputDecoration(
             hintText: 'Search products',
             hintStyle: const TextStyle(color: AppColors.textMuted),
             prefixIcon:
                 const Icon(Icons.search, color: AppColors.textMuted),
+            suffixIcon: _query.isNotEmpty
+                ? IconButton(
+                    icon: const Icon(Icons.close,
+                        size: 18, color: AppColors.textMuted),
+                    onPressed: () {
+                      _searchController.clear();
+                      setState(() => _query = '');
+                    },
+                  )
+                : null,
             filled: true,
             fillColor: AppColors.chipBg,
             contentPadding: const EdgeInsets.symmetric(vertical: 0),

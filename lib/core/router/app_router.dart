@@ -24,6 +24,8 @@ import '../../features/product/product_screen.dart';
 import '../../features/cart/cart_screen.dart';
 import '../../features/checkout/checkout_screen.dart';
 import '../../features/shell/app_shell.dart';
+import '../../features/admin/admin_products_screen.dart';
+import '../../features/admin/admin_product_form_screen.dart';
 
 /// Debug-only start route override (e.g. --dart-define=START=/home) so each
 /// screen can be screenshotted in isolation. Defaults to the real entry point.
@@ -36,56 +38,79 @@ final appRouter = GoRouter(
     GoRoute(path: '/onboarding', builder: (_, __) => const OnboardingScreen()),
     GoRoute(path: '/login', builder: (_, __) => const LoginScreen()),
     GoRoute(path: '/signup', builder: (_, __) => const SignupScreen()),
-    GoRoute(
-      path: '/product',
-      builder: (_, state) => ProductScreen(
-        product: (state.extra as Product?) ?? MockData.products.first,
-      ),
-    ),
-    GoRoute(path: '/checkout', builder: (_, __) => const CheckoutScreen()),
-    // Cart is a focused full-screen page (no bottom tab bar).
-    GoRoute(path: '/cart', builder: (_, __) => const CartScreen()),
-    GoRoute(
-      path: '/all-products',
-      builder: (_, state) => AllProductsScreen(
-        initialCategory: (state.extra as String?) ?? 'All',
-      ),
-    ),
-    GoRoute(
-      path: '/collection-list',
-      builder: (_, state) => CollectionListScreen(
-        kind: (state.extra as CollectionKind?) ?? CollectionKind.newArrival,
-      ),
-    ),
-    GoRoute(
-      path: '/category',
-      builder: (_, state) =>
-          CategoryScreen(category: state.extra as Category?),
-    ),
-    GoRoute(
-        path: '/edit-profile',
-        builder: (_, __) => const EditProfileScreen()),
-    GoRoute(path: '/orders', builder: (_, __) => const OrdersScreen()),
-    GoRoute(path: '/wishlist', builder: (_, __) => const WishlistScreen()),
-    GoRoute(path: '/addresses', builder: (_, __) => const AddressesScreen()),
-    GoRoute(
-        path: '/payment-methods',
-        builder: (_, __) => const PaymentMethodsScreen()),
-    GoRoute(
-        path: '/notifications',
-        builder: (_, __) => const NotificationsScreen()),
-    GoRoute(path: '/help', builder: (_, __) => const HelpSupportScreen()),
-    GoRoute(path: '/about', builder: (_, __) => const AboutScreen()),
-    // Bottom-nav tabs live inside the shell.
+    // Keep the bottom navigation visible throughout the signed-in app.
     ShellRoute(
       builder: (_, __, child) => AppShell(child: child),
       routes: [
         GoRoute(path: '/home', builder: (_, __) => const HomeScreen()),
         GoRoute(
-            path: '/collection',
-            builder: (_, __) => const CollectionScreen()),
+          path: '/collection',
+          builder: (_, __) => const CollectionScreen(),
+        ),
+        GoRoute(path: '/profile', builder: (_, __) => const ProfileScreen()),
         GoRoute(
-            path: '/profile', builder: (_, __) => const ProfileScreen()),
+          path: '/product',
+          builder: (_, state) => ProductScreen(
+            product: (state.extra as Product?) ?? MockData.products.first,
+          ),
+        ),
+        GoRoute(path: '/checkout', builder: (_, __) => const CheckoutScreen()),
+        GoRoute(path: '/cart', builder: (_, __) => const CartScreen()),
+        GoRoute(
+          path: '/all-products',
+          builder: (_, state) {
+            final extra = state.extra;
+            if (extra is Map) {
+              return AllProductsScreen(
+                initialCategory: (extra['category'] as String?) ?? 'All',
+                initialQuery: (extra['query'] as String?) ?? '',
+              );
+            }
+            return AllProductsScreen(
+              initialCategory: (extra as String?) ?? 'All',
+            );
+          },
+        ),
+        GoRoute(
+          path: '/collection-list',
+          builder: (_, state) => CollectionListScreen(
+            kind: (state.extra as CollectionKind?) ?? CollectionKind.newArrival,
+          ),
+        ),
+        GoRoute(
+          path: '/category',
+          builder: (_, state) =>
+              CategoryScreen(category: state.extra as Category?),
+        ),
+        GoRoute(
+          path: '/edit-profile',
+          builder: (_, __) => const EditProfileScreen(),
+        ),
+        GoRoute(path: '/orders', builder: (_, __) => const OrdersScreen()),
+        GoRoute(path: '/wishlist', builder: (_, __) => const WishlistScreen()),
+        GoRoute(
+          path: '/addresses',
+          builder: (_, __) => const AddressesScreen(),
+        ),
+        GoRoute(
+          path: '/payment-methods',
+          builder: (_, __) => const PaymentMethodsScreen(),
+        ),
+        GoRoute(
+          path: '/notifications',
+          builder: (_, __) => const NotificationsScreen(),
+        ),
+        GoRoute(path: '/help', builder: (_, __) => const HelpSupportScreen()),
+        GoRoute(path: '/about', builder: (_, __) => const AboutScreen()),
+        GoRoute(
+          path: '/admin/products',
+          builder: (_, __) => const AdminProductsScreen(),
+        ),
+        GoRoute(
+          path: '/admin/product-form',
+          builder: (_, state) =>
+              AdminProductFormScreen(existing: state.extra as Product?),
+        ),
       ],
     ),
   ],

@@ -60,8 +60,22 @@ class CollectionScreen extends ConsumerWidget {
 
   static const _serif = 'Georgia';
 
-  void _browseAll(BuildContext context, [String category = 'All']) =>
-      context.push('/all-products', extra: category);
+  void _browseAll(BuildContext context,
+          {String category = 'All', String query = ''}) =>
+      context.push('/all-products',
+          extra: {'category': category, 'query': query});
+
+  void _openByKeyword(
+      BuildContext context, List<Category> categories, String keyword) {
+    final kw = keyword.toLowerCase();
+    final match =
+        categories.where((c) => c.name.toLowerCase().contains(kw)).firstOrNull;
+    if (match != null) {
+      context.push('/category', extra: match);
+    } else {
+      _browseAll(context, category: keyword);
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -86,7 +100,7 @@ class CollectionScreen extends ConsumerWidget {
             const SizedBox(height: 18),
             _heading('Shop by concern'),
             const SizedBox(height: 14),
-            _concerns(context),
+            _concerns(context, categories),
             const SizedBox(height: 26),
             _heading('Shop by category'),
             const SizedBox(height: 14),
@@ -117,7 +131,7 @@ class CollectionScreen extends ConsumerWidget {
                 onPressed: () => context.push('/all-products'),
                 icon: const Icon(Icons.search)),
             IconButton(
-                onPressed: () {},
+                onPressed: () => context.push('/notifications'),
                 icon: const Icon(Icons.notifications_none)),
             WishlistIconButton(
                 onPressed: () => context.push('/wishlist')),
@@ -203,35 +217,40 @@ class CollectionScreen extends ConsumerWidget {
       );
 
   // ---- Shop by concern: horizontal photo tiles. ----
-  Widget _concerns(BuildContext context) => SizedBox(
+  Widget _concerns(BuildContext context, List<Category> categories) => SizedBox(
         height: 170,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(horizontal: Gap.pagePadding),
           itemCount: MockData.concerns.length,
           separatorBuilder: (_, __) => const SizedBox(width: 14),
-          itemBuilder: (_, i) => GestureDetector(
-            onTap: () => _browseAll(context),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(16),
-                  child: Image.asset(MockData.concernIcons[i],
-                      width: 120, height: 120, fit: BoxFit.cover),
-                ),
-                const SizedBox(height: 10),
-                SizedBox(
-                  width: 120,
-                  child: Text(MockData.concerns[i],
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          fontSize: 16, fontWeight: FontWeight.w500)),
-                ),
-              ],
-            ),
-          ),
+          itemBuilder: (_, i) {
+            final concern = MockData.concerns[i];
+            final keyword =
+                concern.toLowerCase().contains('hair') ? 'hair' : 'skin';
+            return GestureDetector(
+              onTap: () => _openByKeyword(context, categories, keyword),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: Image.asset(MockData.concernIcons[i],
+                        width: 120, height: 120, fit: BoxFit.cover),
+                  ),
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    width: 120,
+                    child: Text(concern,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            fontSize: 16, fontWeight: FontWeight.w500)),
+                  ),
+                ],
+              ),
+            );
+          },
         ),
       );
 
@@ -248,9 +267,11 @@ class CollectionScreen extends ConsumerWidget {
           ),
           child: Column(
             children: [
-              _iconRow(context, _catIcons.sublist(0, 5), Colors.white),
+              _iconRow(context, _catIcons.sublist(0, 5), Colors.white,
+                  isIngredient: false),
               const SizedBox(height: 18),
-              _iconRow(context, _catIcons.sublist(5, 10), Colors.white),
+              _iconRow(context, _catIcons.sublist(5, 10), Colors.white,
+                  isIngredient: false),
             ],
           ),
         ),
@@ -265,37 +286,69 @@ class CollectionScreen extends ConsumerWidget {
             borderRadius: BorderRadius.circular(20),
             color: const Color(0xFF6B6030),
           ),
-          child: _iconRow(context, _ingredients, Colors.white),
+          child: _iconRow(context, _ingredients, Colors.white,
+              isIngredient: true),
         ),
       );
 
-  Widget _iconRow(BuildContext context, List<_IconItem> items, Color textColor) =>
-      Row(
-        children: [
-          for (final it in items)
-            Expanded(
-              child: GestureDetector(
-                onTap: () => _browseAll(context),
-                child: Column(
-                  children: [
-                    ClipOval(
-                      child: Image.asset(it.asset,
-                          width: 56, height: 56, fit: BoxFit.cover),
+  void _onIconTap(BuildContext context, String label, bool isIngredient) {
+    if (isIngredient) {
+      _browseAll(context, query: label);
+      return;
+    }
+    final l = label.toLowerCase();
+    if (l.contains('serum')) {
+      _browseAll(context, query: 'Serum');
+    } else if (l.contains('hair') || l.contains('shampoo')) {
+      _browseAll(context, category: 'Hair');
+    } else if (l.contains('lotion')) {
+      _browseAll(context, category: 'Body');
+    } else {
+      _browseAll(context, category: 'Skin');
+    }
+  }
+
+  Widget _iconRow(
+    BuildContext context,
+    List<_IconItem> items,
+    Color textColor, {
+    required bool isIngredient,
+  }) =>
+      LayoutBuilder(
+        builder: (context, constraints) {
+          // Keep 5 icons fitting comfortably even on narrow (~320px) screens.
+          final iconSize = ((constraints.maxWidth / items.length) - 8)
+              .clamp(40.0, 56.0);
+          return Row(
+            children: [
+              for (final it in items)
+                Expanded(
+                  child: GestureDetector(
+                    onTap: () => _onIconTap(context, it.label, isIngredient),
+                    child: Column(
+                      children: [
+                        ClipOval(
+                          child: Image.asset(it.asset,
+                              width: iconSize,
+                              height: iconSize,
+                              fit: BoxFit.cover),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(it.label,
+                            textAlign: TextAlign.center,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w500,
+                                color: textColor)),
+                      ],
                     ),
-                    const SizedBox(height: 8),
-                    Text(it.label,
-                        textAlign: TextAlign.center,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w500,
-                            color: textColor)),
-                  ],
+                  ),
                 ),
-              ),
-            ),
-        ],
+            ],
+          );
+        },
       );
 
   // ---- "Still searching?" CTA. ----
