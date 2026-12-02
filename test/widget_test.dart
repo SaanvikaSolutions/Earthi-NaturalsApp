@@ -7,10 +7,6 @@ import 'package:earthi_naturals/core/theme/app_theme.dart';
 
 void main() {
   testWidgets('App boots from splash to onboarding', (tester) async {
-    tester.view.physicalSize = const Size(412, 915);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
     SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(
       ProviderScope(

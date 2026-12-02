@@ -186,19 +186,23 @@ class _SlideView extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 24),
       child: Column(
         children: [
-          const Spacer(flex: 2),
-          // Illustration from Figma.
-          Flexible(
-            flex: 12,
-            child: AspectRatio(
-              aspectRatio: 1,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(18),
-                child: Image.asset(slide.image, fit: BoxFit.cover),
+          const SizedBox(height: 8),
+          Expanded(
+            flex: 3,
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 340, maxHeight: 340),
+                child: AspectRatio(
+                  aspectRatio: 1,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(18),
+                    child: Image.asset(slide.image, fit: BoxFit.cover),
+                  ),
+                ),
               ),
             ),
           ),
-          const Spacer(flex: 1),
+          const SizedBox(height: 16),
           Text(
             slide.title,
             textAlign: TextAlign.center,
@@ -209,7 +213,7 @@ class _SlideView extends StatelessWidget {
               color: AppColors.textPrimary,
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           Text(
             slide.body,
             textAlign: TextAlign.center,
@@ -219,7 +223,7 @@ class _SlideView extends StatelessWidget {
               color: Colors.black.withValues(alpha: 0.6),
             ),
           ),
-          const Spacer(flex: 2),
+          const SizedBox(height: 16),
         ],
       ),
     );

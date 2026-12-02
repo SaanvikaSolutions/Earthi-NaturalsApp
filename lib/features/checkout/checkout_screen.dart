@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/theme/app_colors.dart';
@@ -135,8 +136,8 @@ class CheckoutScreen extends ConsumerWidget {
                                 style: const TextStyle(
                                     fontWeight: FontWeight.w600)),
                             const SizedBox(height: 4),
-                            const Text('Delivery by Wed, 12 Jul',
-                                style: TextStyle(
+                            Text(_estimatedDeliveryText(),
+                                style: const TextStyle(
                                     fontSize: 12,
                                     color: AppColors.textMuted)),
                           ],
@@ -163,6 +164,16 @@ class CheckoutScreen extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  static String _estimatedDeliveryText() {
+    final d = DateTime.now().add(const Duration(days: 4));
+    const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const months = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+    ];
+    return 'Delivery by ${weekdays[d.weekday - 1]}, ${d.day} ${months[d.month - 1]}';
   }
 
   /// Runs the full Razorpay checkout: create the order server-side, show the
@@ -225,6 +236,20 @@ class CheckoutScreen extends ConsumerWidget {
           contact: contact, email: user?.email);
     } on PaymentCancelled catch (e) {
       messenger.showSnackBar(SnackBar(content: Text(e.message)));
+      return;
+    } on MissingPluginException {
+      messenger.showSnackBar(const SnackBar(
+        content: Text(
+          'Razorpay checkout is only supported on Android and iOS mobile apps.',
+        ),
+      ));
+      return;
+    } on UnsupportedError {
+      messenger.showSnackBar(const SnackBar(
+        content: Text(
+          'Razorpay checkout is not supported on this platform.',
+        ),
+      ));
       return;
     }
 
@@ -310,41 +335,26 @@ class CheckoutScreen extends ConsumerWidget {
     );
   }
 
-  Widget _priceLine(
-    String label,
-    String value, {
-    bool bold = false,
-    Color? color,
-  }) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 4),
-    child: Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Expanded(
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: bold ? 16 : 14,
-              fontWeight: bold ? FontWeight.w700 : FontWeight.w400,
-              color: bold ? AppColors.textPrimary : AppColors.textMuted,
-            ),
-          ),
+  Widget _priceLine(String label, String value,
+          {bool bold = false, Color? color}) =>
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(label,
+                style: TextStyle(
+                    fontSize: bold ? 16 : 14,
+                    fontWeight: bold ? FontWeight.w700 : FontWeight.w400,
+                    color: bold ? AppColors.textPrimary : AppColors.textMuted)),
+            Text(value,
+                style: TextStyle(
+                    fontSize: bold ? 16 : 14,
+                    fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
+                    color: color ?? AppColors.textPrimary)),
+          ],
         ),
-        const SizedBox(width: 8),
-        Flexible(
-          child: Text(
-            value,
-            textAlign: TextAlign.end,
-            style: TextStyle(
-              fontSize: bold ? 16 : 14,
-              fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
-              color: color ?? AppColors.textPrimary,
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
+      );
 }
 
 Widget _card(Widget child) => Container(

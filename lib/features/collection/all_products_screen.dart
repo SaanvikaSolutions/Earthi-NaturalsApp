@@ -152,18 +152,13 @@ class _AllProductsScreenState extends ConsumerState<AllProductsScreen> {
             onPressed: () => context.pop(),
             icon: const Icon(Icons.arrow_back),
           ),
-          Expanded(
-            child: const Text(
-              'All Products',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
-            ),
-          ),
-          const SizedBox(width: 8),
+          const Text('All Products',
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+          const Spacer(),
           if (count != null)
-            Text(
-              '$count items',
-              style: const TextStyle(fontSize: 13, color: AppColors.textMuted),
-            ),
+            Text('$count items',
+                style: const TextStyle(
+                    fontSize: 13, color: AppColors.textMuted)),
         ],
       ),
     );

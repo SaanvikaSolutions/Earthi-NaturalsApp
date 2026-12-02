@@ -320,9 +320,9 @@ class _CartItemRow extends StatelessWidget {
             value: s,
             child: Row(
               children: [
-                Expanded(child: Text(s)),
+                Text(s),
                 if (s == item.size) ...[
-                  const SizedBox(width: 8),
+                  const Spacer(),
                   const Icon(Icons.check, size: 16, color: AppColors.primary),
                 ],
               ],
@@ -330,7 +330,7 @@ class _CartItemRow extends StatelessWidget {
           ),
       ],
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: BoxDecoration(
           border: Border.all(color: AppColors.inputBorder),
           borderRadius: BorderRadius.circular(6),
@@ -338,14 +338,7 @@ class _CartItemRow extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Flexible(
-              child: Text(
-                item.size,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12),
-              ),
-            ),
+            Text(item.size, style: const TextStyle(fontSize: 12)),
             if (enabled) const Icon(Icons.keyboard_arrow_down, size: 16),
           ],
         ),
@@ -399,8 +392,8 @@ class _CartItemRow extends StatelessWidget {
               const SizedBox(height: 6),
               Row(
                 children: [
-                  Flexible(child: _sizeSelector()),
-                  const SizedBox(width: 8),
+                  _sizeSelector(),
+                  const Spacer(),
                   QtyStepper(value: item.qty, onChanged: onQty),
                 ],
               ),
@@ -411,15 +404,25 @@ class _CartItemRow extends StatelessWidget {
                 priceSize: 14,
               ),
               const SizedBox(height: 4),
-              const Text(
-                'Delivery by Wed, 12 Jul',
-                style: TextStyle(fontSize: 11, color: AppColors.textMuted),
+              Text(
+                _estimatedDeliveryText(),
+                style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
               ),
             ],
           ),
         ),
       ],
     );
+  }
+
+  static String _estimatedDeliveryText() {
+    final d = DateTime.now().add(const Duration(days: 4));
+    const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const months = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+    ];
+    return 'Delivery by ${weekdays[d.weekday - 1]}, ${d.day} ${months[d.month - 1]}';
   }
 }
 

@@ -19,7 +19,9 @@ class ProductScreen extends ConsumerStatefulWidget {
 }
 
 class _ProductScreenState extends ConsumerState<ProductScreen> {
-  late String _size = widget.product.sizes.first;
+  late String _size = widget.product.sizes.isNotEmpty
+      ? widget.product.sizes.first
+      : 'Default';
   int _qty = 1;
 
   static const _trust = [
@@ -127,11 +129,15 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
           _expandable('Product Details', p.description),
           _expandable(
             'Ingredients',
-            'Aloe vera, neem, turmeric, vitamin E, and a blend of cold-pressed herbal oils.',
+            p.ingredients.isNotEmpty
+                ? p.ingredients
+                : 'Aloe vera, neem, turmeric, vitamin E, and a blend of cold-pressed herbal oils.',
           ),
           _expandable(
             'How to Use',
-            'Take a few drops in your palm, apply evenly, and gently massage. Use daily for best results.',
+            p.howToUse.isNotEmpty
+                ? p.howToUse
+                : 'Take a few drops in your palm, apply evenly, and gently massage. Use daily for best results.',
           ),
           const SizedBox(height: 24),
           const Text(
@@ -151,7 +157,7 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
     crossAxisCount: 2,
     shrinkWrap: true,
     physics: const NeverScrollableScrollPhysics(),
-    childAspectRatio: 3.4,
+    childAspectRatio: 2.8,
     mainAxisSpacing: 8,
     crossAxisSpacing: 8,
     children: _trust

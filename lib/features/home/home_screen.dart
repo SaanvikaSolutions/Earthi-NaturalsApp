@@ -27,8 +27,29 @@ class HomeScreen extends ConsumerWidget {
         ref.watch(categoriesProvider).asData?.value ?? const <Category>[];
     final bestSellers = products.take(4).toList();
     final justDropped = products.reversed.take(4).toList();
-    final hairCare =
-        products.length > 6 ? products.sublist(2, 6) : products;
+    final hairCatIds = categories
+        .where((c) => c.name.toLowerCase().contains('hair'))
+        .map((c) => c.id)
+        .toSet();
+    final babyCatIds = categories
+        .where((c) => c.name.toLowerCase().contains('baby'))
+        .map((c) => c.id)
+        .toSet();
+    final hairFiltered = products
+        .where((p) =>
+            hairCatIds.contains(p.category) ||
+            p.category.toLowerCase().contains('hair') ||
+            p.name.toLowerCase().contains('hair') ||
+            p.name.toLowerCase().contains('scalp'))
+        .toList();
+    final babyFiltered = products
+        .where((p) =>
+            babyCatIds.contains(p.category) ||
+            p.category.toLowerCase().contains('baby') ||
+            p.name.toLowerCase().contains('baby'))
+        .toList();
+    final hairCare = hairFiltered.isNotEmpty ? hairFiltered : products;
+    final babyCare = babyFiltered.isNotEmpty ? babyFiltered : bestSellers;
 
     return Scaffold(
       body: SafeArea(
@@ -47,7 +68,7 @@ class HomeScreen extends ConsumerWidget {
             _sectionHeader(context, 'Our best sellers'),
             SliverToBoxAdapter(child: _horizontalProducts(bestSellers)),
             _sectionHeader(context, 'Shop by concerns'),
-            SliverToBoxAdapter(child: _concerns()),
+            SliverToBoxAdapter(child: _concerns(context, categories)),
             _sectionHeader(context, 'Just Dropped'),
             SliverToBoxAdapter(child: _horizontalProducts(justDropped)),
             const SliverToBoxAdapter(child: SizedBox(height: 24)),
@@ -75,7 +96,7 @@ class HomeScreen extends ConsumerWidget {
                   crossAxisCount: 2,
                   mainAxisSpacing: 14,
                   crossAxisSpacing: 14,
-                  childAspectRatio: 0.62,
+                  childAspectRatio: 0.58,
                 ),
                 delegate: SliverChildBuilderDelegate(
                   (context, i) => ProductCard(
@@ -95,11 +116,11 @@ class HomeScreen extends ConsumerWidget {
             // Gentle hair love — hair-care carousel.
             _plainHeader('Gentle hair love'),
             SliverToBoxAdapter(child: _horizontalProducts(hairCare)),
-            SliverToBoxAdapter(child: _viewAllButton(context)),
-            // Baby — baby-care carousel (reusing the catalogue as mock).
+            SliverToBoxAdapter(child: _viewAllButton(context, 'Hair')),
+            // Baby — baby-care carousel.
             _plainHeader('Baby'),
-            SliverToBoxAdapter(child: _horizontalProducts(bestSellers)),
-            SliverToBoxAdapter(child: _viewAllButton(context)),
+            SliverToBoxAdapter(child: _horizontalProducts(babyCare)),
+            SliverToBoxAdapter(child: _viewAllButton(context, 'Baby')),
             const SliverToBoxAdapter(child: SizedBox(height: 24)),
           ],
                 ),
@@ -146,11 +167,12 @@ class HomeScreen extends ConsumerWidget {
         ),
       );
 
-  Widget _viewAllButton(BuildContext context) => Padding(
+  Widget _viewAllButton(BuildContext context, [String category = 'All']) =>
+      Padding(
         padding: const EdgeInsets.only(top: 14),
         child: Center(
           child: OutlinedButton(
-            onPressed: () => context.push('/all-products'),
+            onPressed: () => context.push('/all-products', extra: category),
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.textPrimary,
               side: const BorderSide(color: AppColors.inputBorder),
@@ -247,29 +269,18 @@ class HomeScreen extends ConsumerWidget {
       SliverToBoxAdapter(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(
-            Gap.pagePadding,
-            24,
-            Gap.pagePadding,
-            12,
-          ),
+              Gap.pagePadding, 24, Gap.pagePadding, 12),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Expanded(
-                child: Text(
-                  title,
+              Text(title,
                   style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
+                      fontSize: 18, fontWeight: FontWeight.w700)),
               GestureDetector(
                 onTap: () => context.push('/all-products'),
-                child: const Text(
-                  'View all',
-                  style: TextStyle(fontSize: 13, color: AppColors.primary),
-                ),
+                child: const Text('View all',
+                    style: TextStyle(
+                        fontSize: 13, color: AppColors.primary)),
               ),
             ],
           ),
@@ -277,7 +288,7 @@ class HomeScreen extends ConsumerWidget {
       );
 
   Widget _horizontalProducts(List products) => SizedBox(
-        height: 280,
+        height: 296,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(horizontal: Gap.pagePadding),
@@ -287,35 +298,57 @@ class HomeScreen extends ConsumerWidget {
         ),
       );
 
-  Widget _concerns() => SizedBox(
+  void _openConcern(
+    BuildContext context,
+    List<Category> categories,
+    String concern,
+  ) {
+    final keyword =
+        concern.toLowerCase().contains('hair') ? 'hair' : 'skin';
+    final match = categories
+        .where((c) => c.name.toLowerCase().contains(keyword))
+        .firstOrNull;
+    if (match != null) {
+      context.push('/category', extra: match);
+    } else {
+      context.push('/all-products');
+    }
+  }
+
+  Widget _concerns(BuildContext context, List<Category> categories) => SizedBox(
         height: 170,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(horizontal: Gap.pagePadding),
           itemCount: MockData.concerns.length,
           separatorBuilder: (_, __) => const SizedBox(width: 14),
-          itemBuilder: (_, i) => Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child: Image.asset(
-                  MockData.concernIcons[i],
-                  width: 120,
-                  height: 120,
-                  fit: BoxFit.cover,
+          itemBuilder: (_, i) => GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () =>
+                _openConcern(context, categories, MockData.concerns[i]),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: Image.asset(
+                    MockData.concernIcons[i],
+                    width: 120,
+                    height: 120,
+                    fit: BoxFit.cover,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 10),
-              SizedBox(
-                width: 120,
-                child: Text(MockData.concerns[i],
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                        fontSize: 16, fontWeight: FontWeight.w500)),
-              ),
-            ],
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: 120,
+                  child: Text(MockData.concerns[i],
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontSize: 16, fontWeight: FontWeight.w500)),
+                ),
+              ],
+            ),
           ),
         ),
       );

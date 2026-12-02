@@ -60,9 +60,8 @@ with an update manifest to GitHub Releases.
 - Set the repository variable `API_BASE_URL` to the deployed HTTPS API URL
   ending in `/api`.
 - In GitHub Actions secrets, set `ANDROID_KEYSTORE_BASE64` to the Base64
-  contents of the direct-distribution APK keystore and
-  `ANDROID_KEYSTORE_PASSWORD` to its store and key password. The keystore
-  must use the alias `earthi`. Use the same key for
+  contents of `android/earthi-release.jks` and `ANDROID_KEYSTORE_PASSWORD`
+  to the `storePassword` from `android/key.properties`. Use the same key for
   every release. Keep backups of both signing files in private storage.
 - The release assets must be accessible to users without signing in. A private
   GitHub repository requires a separate public download host. Review the

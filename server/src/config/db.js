@@ -1,4 +1,13 @@
+import dns from 'node:dns';
 import mongoose from 'mongoose';
+
+// Fix querySrv ECONNREFUSED on Windows / Node.js by using public DNS and preferring IPv4
+try {
+  dns.setDefaultResultOrder('ipv4first');
+  dns.setServers(['8.8.8.8', '1.1.1.1', '8.8.4.4']);
+} catch (e) {
+  // Ignore if custom DNS cannot be set
+}
 
 /**
  * Connect to MongoDB Atlas using the MONGO_URI env var.

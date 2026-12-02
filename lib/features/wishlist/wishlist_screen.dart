@@ -68,7 +68,7 @@ class WishlistScreen extends ConsumerWidget {
                   crossAxisCount: 2,
                   mainAxisSpacing: 14,
                   crossAxisSpacing: 14,
-                  childAspectRatio: 0.62,
+                  childAspectRatio: 0.58,
                 ),
                 itemCount: saved.length,
                 itemBuilder: (_, i) =>

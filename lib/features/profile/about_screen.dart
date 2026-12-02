@@ -46,22 +46,17 @@ class AboutScreen extends StatelessWidget {
                 style:
                     TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
             const SizedBox(height: Gap.md),
-            LayoutBuilder(
-              builder: (context, constraints) => Wrap(
-                spacing: 12,
-                runSpacing: 12,
-                children: [
-                  for (final value in _values)
-                    SizedBox(
-                      width: (constraints.maxWidth - 12) / 2,
-                      child: _valueCard(
-                        value[0] as IconData,
-                        value[1] as String,
-                        value[2] as String,
-                      ),
-                    ),
-                ],
-              ),
+            GridView.count(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              crossAxisCount: 2,
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
+              childAspectRatio: 1.35,
+              children: _values
+                  .map((v) => _valueCard(
+                      v[0] as IconData, v[1] as String, v[2] as String))
+                  .toList(),
             ),
             const SizedBox(height: Gap.xl),
             const Center(

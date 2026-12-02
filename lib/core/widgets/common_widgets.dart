@@ -24,26 +24,23 @@ class PriceRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return FittedBox(
       fit: BoxFit.scaleDown,
-      alignment: AlignmentDirectional.centerStart,
+      alignment: Alignment.centerLeft,
       child: Row(
-        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.end,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            '₹$price',
-            style: TextStyle(fontSize: priceSize, fontWeight: FontWeight.w700),
-          ),
-          if (mrp > price) ...[
-            const SizedBox(width: 6),
-            Text(
-              '₹$mrp',
+          Text('₹$price',
               style: TextStyle(
-                fontSize: priceSize - 3,
-                color: AppColors.priceStrike,
-                decoration: TextDecoration.lineThrough,
-              ),
-            ),
-            const SizedBox(width: 6),
+                  fontSize: priceSize, fontWeight: FontWeight.w700)),
+          if (mrp > price) ...[
+            const SizedBox(width: 5),
+            Text('₹$mrp',
+                style: TextStyle(
+                  fontSize: priceSize - 3,
+                  color: AppColors.priceStrike,
+                  decoration: TextDecoration.lineThrough,
+                )),
+            const SizedBox(width: 5),
             DiscountBadge(percent: _percent),
           ],
         ],
@@ -87,20 +84,27 @@ class RatingRow extends StatelessWidget {
   final int reviews;
   final double size;
 
+  String _formatReviews(int count) {
+    if (count >= 1000) {
+      final k = (count / 1000).toStringAsFixed(count % 1000 == 0 ? 0 : 1);
+      return '${k}k reviews';
+    }
+    return '$count reviews';
+  }
+
   @override
   Widget build(BuildContext context) {
     return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
         Icon(Icons.star, size: size + 1, color: AppColors.star),
         const SizedBox(width: 3),
-        Text(
-          rating.toStringAsFixed(1),
-          style: TextStyle(fontSize: size, fontWeight: FontWeight.w600),
-        ),
+        Text(rating.toStringAsFixed(1),
+            style: TextStyle(fontSize: size, fontWeight: FontWeight.w600)),
         const SizedBox(width: 5),
         Flexible(
           child: Text(
-            '$reviews reviews',
+            _formatReviews(reviews),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(fontSize: size, color: AppColors.textMuted),
